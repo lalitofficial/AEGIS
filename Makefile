@@ -32,6 +32,12 @@ ssl:
 fusion:
 	$(PY) -m packages.models.fusion.fuse --data data/generated/dev
 
+tune:
+	$(PY) -m packages.models.tabular.tune --data data/generated/dev --trials 40
+
+explain:
+	$(PY) -m packages.explain.shap_reasons --data data/generated/dev
+
 lint:
 	$(RUFF) check data packages
 	$(RUFF) format --check data packages
