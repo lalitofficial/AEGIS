@@ -4,7 +4,15 @@ Thanks for your interest in improving AEGIS. This document explains how to set u
 
 ## Development setup
 
-### Backend (FastAPI)
+### ML platform (primary)
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-ml.txt
+make data          # generate the dev dataset
+make report        # run every stage + aggregate benchmark
+```
+
+### Legacy case console — Backend (FastAPI)
 ```bash
 cd api
 cp .env.example .env
@@ -13,7 +21,7 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 
-### Frontend (React/Vite)
+### Legacy case console — Frontend (React/Vite)
 ```bash
 cd frontend
 cp .env.example .env
@@ -23,27 +31,28 @@ npm run dev
 
 ## Before opening a pull request
 
-Run the full check suite locally — CI runs the same commands:
+Run the relevant check suite locally — CI runs the same commands:
 
 ```bash
-# Backend (from api/)
-ruff check .
-ruff format --check .
-pytest
+# ML platform (from repo root)
+make lint          # ruff check + format --check on data/packages/evaluation/pipelines/tests
+make test          # pytest
 
-# Frontend (from frontend/)
-npm run lint
-npm test
-npm run build
+# Legacy backend (from api/)
+ruff check . && ruff format --check . && pytest
+
+# Legacy frontend (from frontend/)
+npm run lint && npm test && npm run build
 ```
 
 ## Conventions
 
 - **Branches**: create feature branches from `main` (`feat/...`, `fix/...`, `docs/...`).
-- **Commits**: use [Conventional Commits](https://www.conventionalcommits.org/) — `feat(api): ...`, `fix(frontend): ...`, `docs: ...`, `test: ...`, `chore: ...`.
-- **Python**: formatted and linted with Ruff (config in `api/pyproject.toml`). Target Python 3.11, 100-character lines.
+- **Commits**: use [Conventional Commits](https://www.conventionalcommits.org/) — `feat(ml): ...`, `fix(api): ...`, `docs: ...`, `test: ...`, `chore: ...`.
+- **Python**: formatted and linted with Ruff. ML platform config in `pyproject.toml` (root); legacy API config in `api/pyproject.toml`. Target Python 3.11+, 100-character lines.
 - **JavaScript**: linted with ESLint (config in `frontend/eslint.config.js`).
-- **Tests**: new endpoints and components should come with tests. Backend tests live in `api/tests/`, frontend tests in `frontend/src/test/`.
+- **Modeling**: keep features point-in-time (no leakage), evaluate out-of-time, and report PR-AUC — see [docs/DESIGN.md](docs/DESIGN.md) §10.
+- **Tests**: new behavior should come with tests. ML tests live in `tests/`, backend in `api/tests/`, frontend in `frontend/src/test/`.
 
 ## Pull request checklist
 

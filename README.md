@@ -1,11 +1,11 @@
-# Aegis : AI-Driven Fraud detection platform
+# AEGIS — Financial Crime Intelligence Platform
 
 <p align="center">
   <img src="assets/aegis-banner.svg" alt="AEGIS banner" width="100%" />
 </p>
 
 <p align="center">
-  <strong>AI-driven fraud detection and risk intelligence platform</strong>
+  <strong>Detecting organized financial crime with graph, temporal, and self-supervised ML</strong>
 </p>
 
 <p align="center">
@@ -14,162 +14,124 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/FastAPI-005571?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Nginx-009639?style=flat-square&logo=nginx&logoColor=white" alt="Nginx" />
-  <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React" />
-  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="Postgres" />
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
-  <img src="https://img.shields.io/badge/Docker%20Hub-Registry-0db7ed?style=flat-square&logo=docker&logoColor=white" alt="Docker Hub" />
-  <br/>
-  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/SQLAlchemy-CA1F26?style=flat-square&logo=sqlalchemy&logoColor=white" alt="SQLAlchemy" />
-  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch" />
+  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/PyTorch%20Geometric-3C2179?style=flat-square&logo=pytorch&logoColor=white" alt="PyG" />
+  <img src="https://img.shields.io/badge/LightGBM-02569B?style=flat-square" alt="LightGBM" />
   <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn" />
-  <img src="https://img.shields.io/badge/Tailwind-38B2AC?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind" />
-  <img src="https://img.shields.io/badge/Node-20-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Optuna-0E1117?style=flat-square" alt="Optuna" />
+  <img src="https://img.shields.io/badge/MLflow-0194E2?style=flat-square&logo=mlflow&logoColor=white" alt="MLflow" />
+  <img src="https://img.shields.io/badge/SHAP-1A1A1A?style=flat-square" alt="SHAP" />
+  <img src="https://img.shields.io/badge/Neo4j-4581C3?style=flat-square&logo=neo4j&logoColor=white" alt="Neo4j" />
 </p>
 
-AEGIS combines real-time transaction analysis, risk scoring, and graph-based anomaly detection with a modern analyst dashboard. It is designed to surface high-risk activity early, explain why it is risky, and streamline investigation workflows.
+AEGIS detects and investigates **organized** financial crime — card fraud, mule networks, synthetic
+identities, money laundering, fraud rings, account takeover, and collusion. Its thesis: the costliest
+crime is **relational and temporal** — it hides in the entity graph (shared devices, fan-in/fan-out
+money flow) and in dynamics over time, not in single transactions. So AEGIS combines **tabular**,
+**temporal**, and **graph** representation learning into a calibrated, expected-value decision pipeline.
 
-## Contents
-- Overview
-- Highlights
-- Visual overview
-- Architecture
-- Repo structure
-- Getting started
-- Configuration
-- API surface
-- Testing and quality
-- Docker and deployment
-- Contributing, security, and license
+> **Status:** a rigorous, reproducible **offline ML pipeline** — every stage runs from the command line
+> and writes auditable metrics. It is a research/benchmark platform, not yet a deployed service (see
+> [Roadmap](#roadmap)). Full design: [docs/DESIGN.md](docs/DESIGN.md) · status: [docs/ml-platform.md](docs/ml-platform.md).
 
-## Overview
-AEGIS is a full-stack fraud detection platform with a FastAPI backend and a React-based analyst experience. It blends ML scoring, graph intelligence, and alert workflows to provide a clear, explainable picture of risk across accounts and transactions.
+## Why it's not generic fraud detection
+| Generic project | AEGIS |
+|---|---|
+| One model on a flat CSV | Layered tabular + temporal + graph + self-supervised |
+| Random train/test split | Leakage-free **out-of-time** backtest, point-in-time features |
+| ROC-AUC headline | **PR-AUC, recall@fixed-FPR, $-cost/EV, calibration** |
+| Row-level alerts | **Entity/ring-level cases** ranked by expected value |
+| Labels assumed abundant | **Self-supervised** few-shot detection from a handful of known-bad |
+| "Detects fraud" | Detects **mules, synthetic IDs, laundering, rings** as distinct typologies |
 
-## Highlights
-- Real-time fraud analysis with ML-powered confidence scoring
-- Risk profiling and automated status classification
-- Graph intelligence for ring detection and network anomalies
-- Alerting and case workflows for investigations
-- Metrics dashboard for fraud KPIs and system health
+## Results (dev scale, ~145K txns; reproducible, seed-dependent)
+| Stage | Metric | Result |
+|---|---|---|
+| Tabular baseline | PR-AUC (out-of-time) | 0.89 |
+| **Tabular + graph features** | PR-AUC | **0.93** |
+| Graph lift on laundering typologies | recall@1% FPR | layering 0.12→0.75, collusion 0.16→0.40 |
+| Inductive GraphSAGE vs MLP control | PR-AUC | **0.60 vs 0.52** (message passing +0.06) |
+| Self-supervised few-shot (10 seeds) | PR-AUC | **0.36 vs 0.18** raw features |
+| Unsupervised anomaly (Isolation Forest) | PR-AUC | 0.47 vs 5.7% base rate |
+| Optuna HPO | PR-AUC | 0.92 → 0.93 |
+| Calibration (isotonic) | ECE | 0.0016 → 0.0006 |
+| EV case prioritization | alert volume / top-20 precision | **−58% / 0.90** |
 
-## Visual overview
-<p align="center">
-  <img src="assets/metrics.svg" alt="AEGIS metrics preview" width="100%" />
-</p>
+Regenerate everything with `make report` → [`evaluation/benchmark_report.md`](evaluation/benchmark_report.md) + MLflow.
 
-## Signal flow
-<p align="center">
-  <img src="assets/flow.svg" alt="AEGIS signal flow" width="100%" />
-</p>
+## Quickstart
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-ml.txt
 
-## Deployment topology
-<p align="center">
-  <img src="assets/deployment.svg" alt="AEGIS deployment topology" width="100%" />
-</p>
+make data       # generate the labeled synthetic dataset
+make report     # run every stage -> evaluation/benchmark_report.md + MLflow
+
+# or run individual stages:
+make baseline ablation rings gnn ssl anomaly fusion tune explain
+make test       # 18 tests   |   make lint
+```
 
 ## Architecture
 ```mermaid
 flowchart LR
-  Analyst[Analyst Dashboard] -->|HTTPS| Nginx
-  Nginx --> Frontend[React/Vite SPA]
-  Frontend -->|/api/v1| API[FastAPI API]
-  API --> DB[(Postgres)]
-  API --> ML[ML Models: Fraud Detector, Risk Scorer, Graph GNN]
-  API --> Logs[(Logs)]
+  Sim[Synthetic simulator] --> Data[(Labeled transactions + entities)]
+  Data --> Tab[Tabular + temporal features]
+  Data --> Graph[Entity graph: money-flow + identity]
+  Graph --> GFeat[Point-in-time graph features]
+  Graph --> GNN[GraphSAGE / self-supervised embeddings]
+  Tab --> Score[Calibrated risk model]
+  GFeat --> Score
+  GNN --> Entity[Entity-level detection + few-shot]
+  Score --> Cases[Expected-value case prioritization]
+  Entity --> Cases
+  Cases --> Explain[SHAP + counterfactual case narratives]
 ```
+Two paths by design: a fast **per-transaction** scorer (tabular + point-in-time graph features) and a
+heavier **entity-level** graph layer (GraphSAGE, SSL embeddings, anomaly) that runs in micro-batch.
+
+## Modeling rigor (what makes the numbers trustworthy)
+- **No leakage:** every feature is computed as-of the transaction timestamp; the authorization outcome is excluded.
+- **Out-of-time evaluation:** temporal train/calibration/test split, scored like a strategy backtest.
+- **Imbalance-aware:** PR-AUC headline, cost-sensitive weighting, recall at a fixed FPR.
+- **Calibrated:** isotonic regression so `P(fraud)` is meaningful for expected-value decisions.
+- **Honest ablations:** each layer's marginal lift is measured — including a documented negative result
+  (static GNN embeddings don't help the per-transaction model; they add value at the entity level).
 
 ## Repo structure
-- `api/`: FastAPI API, ML models, database layer, and tests — see [api/README.md](api/README.md).
-- `frontend/`: React/Vite frontend for dashboards and monitoring — see [frontend/README.md](frontend/README.md).
-
-## Getting started
-### Requirements
-- Python 3.11
-- Node.js 20
-- Docker (optional)
-
-### Local development
-#### API
-1. `cd api`
-2. `cp .env.example .env`
-3. `python -m venv .venv && source .venv/bin/activate`
-4. `pip install -r requirements-dev.txt`
-5. `uvicorn app.main:app --reload`
-
-#### Frontend
-1. `cd frontend`
-2. `npm install`
-3. `npm run dev`
-
-### Docker (production)
-1. `docker compose up --build`
-2. Frontend: `http://localhost:3000`
-3. API: `http://localhost:8000`
-
-### Docker (dev workflow)
-1. `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build`
-2. Frontend (Vite dev): `http://localhost:3000`
-3. API (reload): `http://localhost:8000`
-
-## Configuration
-- API settings live in `api/.env` (see `api/.env.example`).
-- Key variables: `DATABASE_URL`, `SECRET_KEY`, `API_KEY`, `MODEL_PATH`, `FRAUD_DETECTION_THRESHOLD`.
-- Frontend can override the API base URL with `VITE_API_URL` (defaults to `/api/v1`).
-- For local dev, set `VITE_API_KEY` to match `API_KEY`.
-
-## API surface
-- `GET /health`
-- `GET /api/v1/dashboard/metrics`
-- `GET /api/v1/fraud/alerts`
-- `POST /api/v1/fraud/analyze`
-- `GET /api/v1/accounts/monitored`
-- `GET /api/v1/compliance/frameworks`
-
-## Testing and quality
-- Backend: `pytest` (runs against a throwaway SQLite database), `ruff check .`, `ruff format --check .` — all from `api/`.
-- Frontend: `npm run lint`, `npm test` (Vitest), `npm run build` — all from `frontend/`.
-- CI (`.github/workflows/ci.yml`) runs the same checks on every push and pull request; Docker images are published only after CI passes on `main`.
-
-## Docker and deployment
-- Dev uses `docker-compose.dev.yml` overrides (bind mounts, hot reload, Vite dev server).
-- Prod uses `docker-compose.yml` or `docker-compose.prod.yml` (immutable images + Nginx).
-- Config moves via env vars and CI/CD (local `.env` files for dev, real secrets in prod).
-
-## Publishing containers
-1. Build and tag images:
 ```
-docker build -t <dockerhub_user>/aegis-api:1.0.0 -f api/Dockerfile .
-docker build -t <dockerhub_user>/aegis-frontend:1.0.0 -f frontend/Dockerfile frontend
-```
-2. Push images:
-```
-docker push <dockerhub_user>/aegis-api:1.0.0
-docker push <dockerhub_user>/aegis-frontend:1.0.0
-```
-3. In prod, run with Docker Hub images:
-```
-DOCKERHUB_USERNAME=<dockerhub_user> IMAGE_TAG=1.0.0 \
-  docker compose -f docker-compose.prod.yml up -d
+data/sim/          synthetic multi-entity transaction simulator (8 fraud typologies)
+packages/
+  features/        point-in-time tabular + graph features
+  models/          tabular (LightGBM) | graph (GraphSAGE, SSL) | anomaly | fusion
+  graphdb/         networkx ring discovery + Neo4j/GDS export
+  explain/         SHAP reason codes + counterfactual case narratives
+evaluation/        leakage-free ablation, fusion, benchmark report
+pipelines/         one-command benchmark + MLflow tracking
+api/ , frontend/   legacy FastAPI + React case console (see below)
+docs/              DESIGN.md (full design) + ml-platform.md (status)
 ```
 
-## Docker Hub CI (GitHub Actions)
-This repo includes `.github/workflows/dockerhub.yml` to build and push images on `main`.
-Required secrets:
-- `DOCKERHUB_USERNAME`
-- `DOCKERHUB_TOKEN` (a Docker Hub access token)
+## Tech stack
+**ML:** LightGBM · scikit-learn · PyTorch Geometric (GraphSAGE) · networkx · Optuna · SHAP · Isolation
+Forest / autoencoder · self-supervised link-prediction embeddings.
+**Data / MLOps:** pandas · pyarrow (Parquet) · Neo4j + GDS (export) · MLflow · Make-driven pipeline · ruff · pytest · GitHub Actions CI.
 
 ## Roadmap
-- Model training pipeline with real datasets, scheduled evaluations, and drift alerts (the bundled fraud detector currently falls back to an untrained placeholder model when no artifact exists in `MODEL_PATH`)
-- Rate limiting and per-client API key management
-- Redis-backed caching (currently in-memory per process)
-- Streaming ingest (Kafka/PubSub) for near-real-time decisioning
-- Pluggable rules engine for policy-based overrides
-- Analyst case timeline with evidence attachments and notes
+**Built:** simulator, leakage-free tabular baseline, point-in-time graph features + ablation, ring
+discovery, inductive GraphSAGE, self-supervised few-shot, anomaly detectors, fusion + calibration + EV
+case prioritization, Optuna HPO, SHAP explainability, one-command MLflow benchmark, ML CI.
+
+**Designed / next:** GNNExplainer subgraph evidence · scheduled retraining + Evidently drift · real-time
+serving (Kafka/Bytewax/Redis) wiring the production model into the case console · temporal GNN (TGN) for
+point-in-time embeddings · large-scale runs (20M+ transactions).
+
+## Legacy case console (`api/`, `frontend/`)
+A FastAPI + React full-stack app (the project's origin) is retained as an analyst case console. It runs
+independently via Docker Compose; see [api/README.md](api/README.md) and
+[frontend/README.md](frontend/README.md). Wiring the new production model into it is on the roadmap.
 
 ## Contributing, security, and license
-- Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions, and the PR checklist.
-- To report a vulnerability, see [SECURITY.md](SECURITY.md). Please do not open public issues for security reports.
+- Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Report vulnerabilities via [SECURITY.md](SECURITY.md) (no public issues for security reports).
 - Licensed under the [MIT License](LICENSE).
