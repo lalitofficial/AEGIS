@@ -1,10 +1,12 @@
 PY := .venv/bin/python
 RUFF := .venv/bin/ruff
 
-.PHONY: help data baseline lint fmt test
+PKGS := data packages evaluation pipelines tests
+
+.PHONY: help data baseline ablation rings gnn anomaly ssl fusion tune explain report lint fmt test
 help:
-	@echo "data      generate the dev synthetic dataset"
-	@echo "baseline  train+evaluate the tabular baseline (leakage-free out-of-time)"
+	@echo "data baseline ablation rings gnn ssl anomaly fusion tune explain  run a stage"
+	@echo "report    run every stage + aggregate to evaluation/benchmark_report.md (MLflow)"
 	@echo "lint      ruff check + format --check"
 	@echo "test      run the test suite"
 
@@ -38,13 +40,16 @@ tune:
 explain:
 	$(PY) -m packages.explain.shap_reasons --data data/generated/dev
 
+report:
+	$(PY) -m pipelines.benchmark --data data/generated/dev
+
 lint:
-	$(RUFF) check data packages
-	$(RUFF) format --check data packages
+	$(RUFF) check $(PKGS)
+	$(RUFF) format --check $(PKGS)
 
 fmt:
-	$(RUFF) check --fix data packages
-	$(RUFF) format data packages
+	$(RUFF) check --fix $(PKGS)
+	$(RUFF) format $(PKGS)
 
 test:
 	$(PY) -m pytest

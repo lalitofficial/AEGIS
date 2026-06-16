@@ -124,7 +124,27 @@ Decision pipeline on a train/calibration/test out-of-time split:
 
 > Numbers vary slightly by seed/scale; regenerate with `make data ablation gnn ssl anomaly fusion`.
 
+## Built (Phase 12-13: tuning, explainability, MLOps)
+- **Optuna HPO** (`packages/models/tabular/tune.py`, `make tune`): TPE search over
+  the production model, maximised on a **time-based validation** slice (never the
+  test set); lifted out-of-time PR-AUC ~0.92 → ~0.93.
+- **Explainability** (`packages/explain/shap_reasons.py`, `make explain`):
+  per-transaction **SHAP reason codes + counterfactual + case narrative** an
+  investigator can act on.
+- **Benchmark + MLflow** (`pipelines/benchmark.py`, `make report`): one command
+  runs every stage (each in its own subprocess to dodge the torch/LightGBM OpenMP
+  clash), aggregates `evaluation/benchmark_report.md`, and logs all metrics to
+  MLflow.
+- **CI**: a `ml` job (`.github/workflows/ci.yml`) ruff-checks and pytests the ML
+  packages on every push/PR.
+
+## One-command run
+```bash
+make data        # generate dataset
+make report      # run all stages -> evaluation/benchmark_report.md + MLflow
+```
+
 ## Next (per DESIGN.md roadmap)
-Explainability (SHAP / counterfactual / GNNExplainer case narratives) →
-MLOps/observability (MLflow registry, retraining, drift). Streaming/serving infra
-(Kafka/Bytewax/Redis) and inductive/temporal GNN (TGN) remain documented refinements.
+GNNExplainer subgraph evidence, scheduled retraining + Evidently drift, and a
+real-time serving path (Kafka/Bytewax/Redis). Inductive/temporal GNN (TGN) for
+point-in-time embeddings remains the proper fusion upgrade.

@@ -12,6 +12,11 @@ networkx==3.6.1
 torch==2.9.1
 torch-geometric==2.8.0
 
+# tuning, explainability, MLOps (Phase 10-13)
+optuna==4.9.0
+shap==0.52.0
+mlflow==3.13.0
+
 # dev
 pytest==8.4.2
 ruff==0.14.5
